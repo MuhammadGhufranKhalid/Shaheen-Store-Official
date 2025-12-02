@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shaheen Store</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Optional: Hide sections dynamically */
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo-container">
+      <img src="logo shaheen.jpeg" alt="Site Logo" class="logo-img" />
+      <h1 class="site-name">Shaheen Official Store</h1>
+    </div>
+    <nav class="nav-links">
+      <ul>
+        <li><a href="#" onclick="showHome()">Home</a></li>
+        <li><a href="#" onclick="showCart()">Cart (<span id="cart-count">0</span>)</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Home / Shop Section -->
+  <section id="home-section" class="products">
+    <div class="hero">
+      <h1>Welcome to Shaheen Official Store</h1>
+      <p>Best deals, big discounts, and fast delivery!</p>
+      <button onclick="scrollToProducts()">Shop Now</button>
+    </div>
+    <h2>Featured Products</h2>
+    <div class="product-list" id="product-list"></div>
+  </section>
+
+  <!-- Checkout Section -->
+  <section id="checkout-section" class="products hidden">
+    <h2>Your Cart</h2>
+    <div class="product-list" id="checkout-items"></div>
+    <h3>Total: Rs. <span id="total-amount">0</span></h3>
+
+    <h2>Choose Payment Method</h2>
+    <form onsubmit="submitPayment(event)">
+      <label><input type="radio" name="payment" value="easypaisa" required /> Easypaisa</label><br/>
+      <label><input type="radio" name="payment" value="jazzcash" /> JazzCash</label><br/>
+      <label><input type="radio" name="payment" value="bank" /> Bank Transfer</label><br/><br/>
+      <button type="submit">Confirm Payment</button>
+    </form>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Shaheen Store. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const products = [
+      { id: 1, name: "Smartphone", price: 35000, image: "smartphone.jpeg" },
+      { id: 2, name: "Wireless Earbuds", price: 4999, image: "wireless buds.jpeg" },
+      { id: 3, name: "Smart Watch", price: 6999, image: "smart watch.jpeg" },
+      { id: 4, name: "Sun Glasses", price: 3999, image: "Glasses.jpeg" },
+      { id: 5, name: "Couple Watch", price: 4999, image: "couple watch.jpeg" },
+      { id: 6, name: "Body Spray", price: 699, image: "fogg.jpeg" },
+      { id: 7, name: "Shoes for Man", price: 4999, image: "Shoes for men.jpeg" },
+      { id: 8, name: "Shoes for Women", price: 1999, image: "shoes for women.jpeg" }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    function updateCartCount() {
+      document.getElementById("cart-count").innerText = cart.length;
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    function renderProducts() {
+      const productList = document.getElementById("product-list");
+      productList.innerHTML = "";
+      products.forEach(product => {
+        const card = document.createElement("div");
+        card.className = "product-card";
+        card.innerHTML = `
+          <div class="product-image">
+            <img src="${product.image}" alt="${product.name}" />
+          </div>
+          <h3>${product.name}</h3>
+          <p><strong>Rs. ${product.price}</strong></p>
+          <button onclick="addToCart(${product.id})">Add to Cart</button>
+        `;
+        productList.appendChild(card);
+      });
+    }
+
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      cart.push(product);
+      updateCartCount();
+      const continueShopping = confirm(`${product.name} added to cart!\n\nDo you want to continue shopping?`);
+      if (!continueShopping) {
+        showCart();
+      }
+    }
+
+    function renderCheckout() {
+      const checkoutContainer = document.getElementById("checkout-items");
+      const totalSpan = document.getElementById("total-amount");
+      checkoutContainer.innerHTML = "";
+
+      let total = 0;
+      cart.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "product-card";
+        div.innerHTML = `
+          <div class="product-image"><img src="${item.image}" /></div>
+          <h3>${item.name}</h3>
+          <p><strong>Rs. ${item.price}</strong></p>
+        `;
+        checkoutContainer.appendChild(div);
+        total += item.price;
+      });
+
+      totalSpan.innerText = total;
+    }
+
+    function showCart() {
+      document.getElementById("home-section").classList.add("hidden");
+      document.getElementById("checkout-section").classList.remove("hidden");
+      renderCheckout();
+    }
+
+    function showHome() {
+      document.getElementById("checkout-section").classList.add("hidden");
+      document.getElementById("home-section").classList.remove("hidden");
+    }
+
+    function scrollToProducts() {
+      window.scrollTo({ top: document.getElementById("product-list").offsetTop - 100, behavior: 'smooth' });
+    }
+
+    function submitPayment(event) {
+      event.preventDefault();
+      alert("Payment successful! Thank you for your purchase.");
+      cart = [];
+      updateCartCount();
+      localStorage.setItem("cart", JSON.stringify(cart));
+      showHome();
+    }
+
+    // Initialize
+    renderProducts();
+    updateCartCount();
+  </script>
+</body>
+</html>
